@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   BadgeCheck,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 export default function VendorSidebar() {
@@ -26,6 +27,7 @@ export default function VendorSidebar() {
     { label: 'Overview', href: '/vendor', icon: <LayoutDashboard className="w-4 h-4" /> },
     { label: 'My Products & Variants', href: '/vendor/products', icon: <Package className="w-4 h-4" /> },
     { label: 'Store Orders', href: '/vendor/orders', icon: <ShoppingBag className="w-4 h-4" /> },
+    { label: 'Shop Logo & Banner', href: '/vendor/shop', icon: <ImageIcon className="w-4 h-4" /> },
   ];
 
   const shopSlug = user?.shopSlug || 'store';

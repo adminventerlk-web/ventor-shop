@@ -14,25 +14,36 @@ export default function BrandLogo({
   size = 'md',
   showSubtitle = true,
 }: BrandLogoProps) {
-  // Height options for responsive scaling
-  const heightClasses = {
-    sm: 'h-8 sm:h-9',
-    md: 'h-10 sm:h-12',
-    lg: 'h-14 sm:h-16',
+  const sizeClasses = {
+    sm: 'w-9 h-9',
+    md: 'w-11 h-11',
+    lg: 'w-14 h-14',
   };
 
+  const textColor = variant === 'light' ? 'text-white' : 'text-[#021838]';
+  const subColor = variant === 'light' ? 'text-sky-300' : 'text-gray-500';
+
   return (
-    <Link href="/" className="inline-flex items-center gap-2 group select-none py-0.5">
+    <Link href="/" className="inline-flex items-center gap-2.5 group select-none py-0.5">
       <img
         src="/images/logo.webp"
         alt="VENTERPRISE Logo"
-        width={180}
-        height={48}
+        width={56}
+        height={56}
         fetchPriority="high"
         decoding="async"
-        className={`${heightClasses[size]} w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs`}
+        className={`${sizeClasses[size]} rounded-full object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm shrink-0`}
       />
+      <div className="flex flex-col leading-none">
+        <span className={`font-black text-base tracking-wide uppercase ${textColor}`}>
+          VENTER<span className="text-[#00B4FF]">PRISE</span>
+        </span>
+        {showSubtitle && (
+          <span className={`text-[9px] font-bold tracking-[0.18em] uppercase mt-0.5 ${subColor}`}>
+            VIRTUAL ENTERPRISES
+          </span>
+        )}
+      </div>
     </Link>
   );
 }
-

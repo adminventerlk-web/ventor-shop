@@ -19,6 +19,8 @@ interface IOrderItem {
   productId: string;
   name: string;
   sku: string;
+  vendorId?: string;
+  shopName?: string;
   price: number;
   quantity: number;
   total: number;
@@ -305,6 +307,8 @@ export default function AdminOrdersPage() {
             const isExpanded = expandedId === order._id;
             const customerName = order.userId ? `${order.userId.firstName} ${order.userId.lastName}` : 'Guest User';
             const customerEmail = order.userId ? order.userId.email : '';
+            const isShopOrder = order.items.some((item) => Boolean(item.vendorId || item.shopName));
+            const shopNames = Array.from(new Set(order.items.map((i) => i.shopName).filter(Boolean))).join(', ');
 
             return (
               <div
@@ -322,6 +326,11 @@ export default function AdminOrdersPage() {
                     <div>
                       <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider block">ID</span>
                       <strong className="text-[#1A2A4A]">{order.orderNumber}</strong>
+                      {isShopOrder && (
+                        <span className="block text-[9px] font-black uppercase text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded w-fit mt-0.5">
+                          Shop: {shopNames || 'Partner Shop'}
+                        </span>
+                      )}
                     </div>
                     <div>
                       <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider block">Customer</span>
@@ -391,52 +400,72 @@ export default function AdminOrdersPage() {
                       <div className="space-y-3">
                         <h4 className="font-extrabold text-[#101A2D] uppercase tracking-wider flex items-center gap-1">
                           <CreditCard className="w-3.5 h-3.5 text-gray-400" />
-                          Order Status Verification
+                          {isShopOrder ? 'Order Status (Shop Owner Managed)' : 'Order Status Verification'}
                         </h4>
-                        
-                        <div className="p-4 border border-gray-150 rounded-lg bg-gray-50/20 space-y-4">
-                          {/* Fulfillment Status Select */}
-                          <div className="space-y-1">
-                            <label className="text-gray-400 uppercase tracking-wider text-[9px]">Fulfillment Stage</label>
-                            <select
-                              value={statusForm.orderStatus}
-                              onChange={(e) => setStatusForm({ ...statusForm, orderStatus: e.target.value })}
-                              className="w-full bg-white border border-gray-250 rounded-lg p-2 outline-none cursor-pointer text-gray-900 font-bold"
-                            >
-                              <option value="PENDING">PENDING</option>
-                              <option value="CONFIRMED">CONFIRMED</option>
-                              <option value="PROCESSING">PROCESSING</option>
-                              <option value="SHIPPED">SHIPPED</option>
-                              <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
-                              <option value="DELIVERED">DELIVERED</option>
-                              <option value="CANCELLED">CANCELLED</option>
-                            </select>
-                          </div>
 
-                          {/* Payment Status Select */}
-                          <div className="space-y-1">
-                            <label className="text-gray-400 uppercase tracking-wider text-[9px]">Payment Status</label>
-                            <select
-                              value={statusForm.paymentStatus}
-                              onChange={(e) => setStatusForm({ ...statusForm, paymentStatus: e.target.value })}
-                              className="w-full bg-white border border-gray-250 rounded-lg p-2 outline-none cursor-pointer text-gray-900 font-bold"
-                            >
-                              <option value="PENDING">PENDING</option>
-                              <option value="PAID">PAID</option>
-                              <option value="FAILED">FAILED</option>
-                              <option value="REFUNDED">REFUNDED</option>
-                            </select>
+                        {isShopOrder ? (
+                          <div className="p-4 border border-blue-200 rounded-lg bg-blue-50/40 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-gray-500 uppercase tracking-wider text-[10px] font-bold">Fulfillment Status</span>
+                              <span className={`inline-block px-2.5 py-0.5 border text-[10px] font-extrabold uppercase rounded-full ${getOrderStatusColor(order.orderStatus)}`}>
+                                {order.orderStatus}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-gray-500 uppercase tracking-wider text-[10px] font-bold">Payment Status</span>
+                              <span className="inline-block px-2.5 py-0.5 border border-gray-200 bg-white text-gray-800 text-[10px] font-extrabold uppercase rounded-full">
+                                {order.paymentStatus}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-blue-800 font-medium pt-2 border-t border-blue-200/70">
+                              View-only for Super Admin. Only the Shop Owner ({shopNames || 'Vendor'}) can update or manage this order&apos;s status.
+                            </p>
                           </div>
+                        ) : (
+                          <div className="p-4 border border-gray-150 rounded-lg bg-gray-50/20 space-y-4">
+                            {/* Fulfillment Status Select */}
+                            <div className="space-y-1">
+                              <label className="text-gray-400 uppercase tracking-wider text-[9px]">Fulfillment Stage</label>
+                              <select
+                                value={statusForm.orderStatus}
+                                onChange={(e) => setStatusForm({ ...statusForm, orderStatus: e.target.value })}
+                                className="w-full bg-white border border-gray-250 rounded-lg p-2 outline-none cursor-pointer text-gray-900 font-bold"
+                              >
+                                <option value="PENDING">PENDING</option>
+                                <option value="CONFIRMED">CONFIRMED</option>
+                                <option value="PROCESSING">PROCESSING</option>
+                                <option value="SHIPPED">SHIPPED</option>
+                                <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
+                                <option value="DELIVERED">DELIVERED</option>
+                                <option value="CANCELLED">CANCELLED</option>
+                              </select>
+                            </div>
 
-                          {/* Trigger Update */}
-                          <button
-                            onClick={() => handleUpdateStatus(order._id)}
-                            disabled={updatingId === order._id}
-                            className="w-full py-2 bg-[#1A2A4A] hover:bg-[#101A2D] text-white rounded-lg font-bold shadow-xs transition-colors"
-                          >
-                            {updatingId === order._id ? 'Saving Updates...' : 'Update Order Status'}
-                          </button>
-                        </div>
+                            {/* Payment Status Select */}
+                            <div className="space-y-1">
+                              <label className="text-gray-400 uppercase tracking-wider text-[9px]">Payment Status</label>
+                              <select
+                                value={statusForm.paymentStatus}
+                                onChange={(e) => setStatusForm({ ...statusForm, paymentStatus: e.target.value })}
+                                className="w-full bg-white border border-gray-250 rounded-lg p-2 outline-none cursor-pointer text-gray-900 font-bold"
+                              >
+                                <option value="PENDING">PENDING</option>
+                                <option value="PAID">PAID</option>
+                                <option value="FAILED">FAILED</option>
+                                <option value="REFUNDED">REFUNDED</option>
+                              </select>
+                            </div>
+
+                            {/* Trigger Update */}
+                            <button
+                              onClick={() => handleUpdateStatus(order._id)}
+                              disabled={updatingId === order._id}
+                              className="w-full py-2 bg-[#1A2A4A] hover:bg-[#101A2D] text-white rounded-lg font-bold shadow-xs transition-colors"
+                            >
+                              {updatingId === order._id ? 'Saving Updates...' : 'Update Order Status'}
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                     </div>

@@ -84,6 +84,13 @@ export default function VendorDashboardOverview() {
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
+                href="/vendor/shop"
+                className="px-4 py-2.5 bg-[#0052CC]/60 hover:bg-[#0052CC] border border-blue-500/60 rounded-xl text-xs font-bold text-white transition-all flex items-center gap-2"
+              >
+                <Store className="w-4 h-4 text-[#FFB800]" />
+                <span>Shop Logo &amp; Banner</span>
+              </Link>
+              <Link
                 href={`/shops/${shopSlug}`}
                 target="_blank"
                 className="px-4 py-2.5 bg-[#01142F] hover:bg-white/10 border border-blue-700/60 rounded-xl text-xs font-bold text-white transition-all flex items-center gap-2"

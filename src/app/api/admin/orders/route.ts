@@ -59,6 +59,15 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    // Shop orders can ONLY be updated by the respective Shop Owner, not Super Admin
+    const isShopOrder = order.items?.some((item: any) => Boolean(item.vendorId || item.shopName));
+    if (isShopOrder) {
+      return NextResponse.json(
+        { error: 'Shop orders can only be updated by their Shop Owner. Super Admin has view-only access.' },
+        { status: 403 }
+      );
+    }
+
     const prevOrderStatus = order.orderStatus;
     const prevPaymentStatus = order.paymentStatus;
 

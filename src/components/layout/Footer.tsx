@@ -46,7 +46,7 @@ export default function Footer() {
           
           {/* Col 1: Brand & Socials (Span 4) */}
           <div className="lg:col-span-4 space-y-4 lg:space-y-3 text-left">
-            <div className="bg-white/95 px-3 py-1.5 rounded-xl inline-block shadow-md">
+            <div className="inline-block">
               <BrandLogo variant="light" size="md" showSubtitle={true} />
             </div>
 

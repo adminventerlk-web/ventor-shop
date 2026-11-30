@@ -36,6 +36,7 @@ function NavbarLogo({ compact = false }: { compact?: boolean }) {
         height={1286}
         sizes={compact ? '44px' : '(max-width: 767px) 44px, 64px'}
         preload={!compact}
+        className="rounded-full object-contain"
       />
       <span className={styles.brandText}>
         <span className={styles.brandName}>VENTER<span>PRISE</span></span>

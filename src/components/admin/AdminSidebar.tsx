@@ -197,9 +197,11 @@ export default function AdminSidebar() {
         <div className="flex flex-col min-h-0 flex-1">
           {/* Brand Header */}
           <div className="p-4 border-b border-[#0052CC]/30 bg-[#010e24] flex items-center gap-3 shrink-0">
-            <div className="p-1.5 bg-[#0052CC] rounded-xl text-[#FFB800] shadow-sm">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
+            <img
+              src="/images/logo-emblem.webp"
+              alt="VENTERPRISE"
+              className="w-9 h-9 rounded-full object-contain shrink-0 shadow-sm"
+            />
             <div>
               <h1 className="font-black text-xs tracking-widest uppercase text-white font-sans">VENTERPRISE</h1>
               <span className="text-[9px] text-[#FFB800] font-black uppercase tracking-widest flex items-center gap-1">
