@@ -115,14 +115,13 @@ export default function Header() {
     label: string;
     href: string;
     isHome?: boolean;
-    isCategoryScroll?: boolean;
     isExportInquiry?: boolean;
     icon: LucideIcon;
   }
 
   const navLinks: INavLink[] = [
     { label: language === 'ta' ? 'முகப்பு' : 'Home', href: '/', isHome: true, icon: House },
-    { label: language === 'ta' ? 'ஷாப்' : 'Shop', href: '/#shop-by-category', isCategoryScroll: true, icon: ShoppingBag },
+    { label: language === 'ta' ? 'பிரிவுகள் வாரியாக வாங்க' : 'Shop by Category', href: '/shop', icon: ShoppingBag },
     { label: language === 'ta' ? 'வணிகர் கடைகள்' : 'Partner Shops', href: '/shops', icon: Store },
     { label: language === 'ta' ? 'ஏற்றுமதி' : 'Export', href: '/export', isExportInquiry: true, icon: Globe },
     { label: language === 'ta' ? 'தொடர்பு' : 'Contact', href: '/contact', icon: Mail },
@@ -133,11 +132,6 @@ export default function Header() {
     if (item.isExportInquiry) {
       e.preventDefault();
       openInquiryModal('EXPORT');
-      return;
-    }
-    if (item.isCategoryScroll && pathname === '/') {
-      e.preventDefault();
-      document.getElementById('shop-by-category')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -241,7 +235,7 @@ export default function Header() {
             </button>
             <nav aria-label="Main navigation" className={styles.desktopNav}>
               {navLinks.slice(0, 4).map((item) => {
-                const isActive = item.isHome ? pathname === '/' : !item.isCategoryScroll && !item.isExportInquiry && pathname.startsWith(item.href);
+                const isActive = item.isHome ? pathname === '/' : !item.isExportInquiry && pathname.startsWith(item.href);
                 if (item.isExportInquiry) {
                   return (
                     <button
@@ -440,7 +434,7 @@ export default function Header() {
             {/* Navigation Links */}
             <div className="flex flex-col gap-2 mt-5 text-xs font-bold">
               {navLinks.map((item, idx) => {
-                const isActive = item.isHome ? pathname === '/' : !item.isCategoryScroll && !item.isExportInquiry && pathname.startsWith(item.href);
+                const isActive = item.isHome ? pathname === '/' : !item.isExportInquiry && pathname.startsWith(item.href);
                 if (item.isExportInquiry) {
                   return (
                     <button
