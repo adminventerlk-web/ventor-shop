@@ -62,6 +62,10 @@ export default function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     if (!mobileMenuOpen) return;
     const menuButton = menuButtonRef.current;
     const overflow = document.body.style.overflow;
@@ -128,10 +132,14 @@ export default function Header() {
   ];
 
   const handleNavClick = (e: React.MouseEvent, item: INavLink) => {
-    setMobileMenuOpen(false);
     if (item.isExportInquiry) {
       e.preventDefault();
+      setMobileMenuOpen(false);
       openInquiryModal('EXPORT');
+      return;
+    }
+    if (pathname === item.href) {
+      setMobileMenuOpen(false);
     }
   };
 
