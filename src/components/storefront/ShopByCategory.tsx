@@ -147,7 +147,7 @@ export default function ShopByCategory() {
   };
 
   return (
-    <section ref={sectionRef} aria-label="Shop by Category" className={`${styles.section} py-10 sm:py-14 bg-white border-b border-gray-100 overflow-hidden text-xs font-semibold`}>
+    <section id="shop-by-category" ref={sectionRef} aria-label="Shop by Category" className={`${styles.section} py-10 sm:py-14 bg-white border-b border-gray-100 overflow-hidden text-xs font-semibold scroll-mt-24`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Section Header with Navigation arrows */}

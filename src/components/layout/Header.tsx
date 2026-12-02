@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import styles from './Header.module.css';
+import { openInquiryModal } from '@/components/common/InquiryModal';
 
 function NavbarLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -114,16 +115,31 @@ export default function Header() {
     label: string;
     href: string;
     isHome?: boolean;
+    isCategoryScroll?: boolean;
+    isExportInquiry?: boolean;
     icon: LucideIcon;
   }
 
   const navLinks: INavLink[] = [
     { label: language === 'ta' ? 'முகப்பு' : 'Home', href: '/', isHome: true, icon: House },
-    { label: language === 'ta' ? 'ஷாப்' : 'Shop', href: '/shop', icon: ShoppingBag },
+    { label: language === 'ta' ? 'ஷாப்' : 'Shop', href: '/#shop-by-category', isCategoryScroll: true, icon: ShoppingBag },
     { label: language === 'ta' ? 'வணிகர் கடைகள்' : 'Partner Shops', href: '/shops', icon: Store },
-    { label: language === 'ta' ? 'ஏற்றுமதி' : 'Export', href: '/export', icon: Globe },
+    { label: language === 'ta' ? 'ஏற்றுமதி' : 'Export', href: '/export', isExportInquiry: true, icon: Globe },
     { label: language === 'ta' ? 'தொடர்பு' : 'Contact', href: '/contact', icon: Mail },
   ];
+
+  const handleNavClick = (e: React.MouseEvent, item: INavLink) => {
+    setMobileMenuOpen(false);
+    if (item.isExportInquiry) {
+      e.preventDefault();
+      openInquiryModal('EXPORT');
+      return;
+    }
+    if (item.isCategoryScroll && pathname === '/') {
+      e.preventDefault();
+      document.getElementById('shop-by-category')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <header className={`sticky top-0 z-50 w-full text-xs font-semibold ${styles.header}`}>
@@ -225,10 +241,28 @@ export default function Header() {
             </button>
             <nav aria-label="Main navigation" className={styles.desktopNav}>
               {navLinks.slice(0, 4).map((item) => {
-                const isActive = item.isHome ? pathname === '/' : pathname.startsWith(item.href);
+                const isActive = item.isHome ? pathname === '/' : !item.isCategoryScroll && !item.isExportInquiry && pathname.startsWith(item.href);
+                if (item.isExportInquiry) {
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={(e) => handleNavClick(e, item)}
+                      className={`${styles.navLink} cursor-pointer`}
+                    >
+                      <item.icon className={styles.navIcon} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                }
                 return (
-                  <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined}
-                    className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}
+                  >
                     <item.icon className={styles.navIcon} aria-hidden="true" />
                     <span>{item.label}</span>
                   </Link>
@@ -405,19 +439,35 @@ export default function Header() {
 
             {/* Navigation Links */}
             <div className="flex flex-col gap-2 mt-5 text-xs font-bold">
-              {navLinks.map((item, idx) => (
-                <Link
-                  key={idx}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`py-2.5 border-b border-gray-50 flex items-center gap-2 ${
-                    (item.isHome ? pathname === '/' : pathname.startsWith(item.href)) ? 'text-[#0052CC]' : 'text-gray-800 hover:text-[#0052CC]'
-                  }`}
-                >
-                  <item.icon className={styles.navIcon} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </Link>
-              ))}
+              {navLinks.map((item, idx) => {
+                const isActive = item.isHome ? pathname === '/' : !item.isCategoryScroll && !item.isExportInquiry && pathname.startsWith(item.href);
+                if (item.isExportInquiry) {
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => handleNavClick(e, item)}
+                      className="py-2.5 border-b border-gray-50 flex items-center gap-2 text-gray-800 hover:text-[#0052CC] text-left cursor-pointer"
+                    >
+                      <item.icon className={styles.navIcon} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                }
+                return (
+                  <Link
+                    key={idx}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item)}
+                    className={`py-2.5 border-b border-gray-50 flex items-center gap-2 ${
+                      isActive ? 'text-[#0052CC]' : 'text-gray-800 hover:text-[#0052CC]'
+                    }`}
+                  >
+                    <item.icon className={styles.navIcon} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
             </div>
 
             {/* Language & Account Footer */}

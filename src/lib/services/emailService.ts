@@ -420,4 +420,101 @@ export class EmailService {
       html: getEmailWrapper(title, bodyContent),
     });
   }
+
+  /**
+   * Resolves the Super Admin's configured notification email from Global Settings, Admin model, or env
+   */
+  static async getAdminNotificationEmail(): Promise<string> {
+    try {
+      const { connectToDatabase } = await import('@/lib/mongodb/mongoose');
+      const Setting = (await import('@/models/Setting')).default;
+      const Admin = (await import('@/models/Admin')).default;
+
+      await connectToDatabase();
+      const settings = await Setting.findOne().select('primaryEmail');
+      if (settings?.primaryEmail && settings.primaryEmail.includes('@')) {
+        return settings.primaryEmail.trim().toLowerCase();
+      }
+
+      const superAdmin = await Admin.findOne({ role: 'SUPER_ADMIN', isActive: true }).select('email');
+      if (superAdmin?.email && superAdmin.email.includes('@')) {
+        return superAdmin.email.trim().toLowerCase();
+      }
+    } catch (err) {
+      console.warn('Could not fetch admin notification email from DB, using fallback:', err);
+    }
+
+    return process.env.ADMIN_EMAIL || process.env.SMTP_USER || 'admin@venterprise.lk';
+  }
+
+  /**
+   * Sends Export Hub or Advertise With Us inquiry directly to Super Admin's configured email
+   */
+  static async sendAdminInquiryEmail(data: {
+    type: 'EXPORT' | 'ADVERTISE';
+    name: string;
+    email: string;
+    message: string;
+  }) {
+    const adminEmail = await EmailService.getAdminNotificationEmail();
+    const isExport = data.type === 'EXPORT';
+    const subjectLabel = isExport ? 'Ceylon Export Hub Inquiry' : 'Advertise With Us Inquiry';
+    const title = `New ${subjectLabel}`;
+
+    const bodyContent = `
+      <p style="color: #333333; font-size: 15px; line-height: 1.5;">You have received a new inquiry via <strong>VENTERPRISE</strong> (${subjectLabel}).</p>
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 16px 0;">
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Inquiry Type:</strong> ${subjectLabel}</p>
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Customer Name:</strong> ${data.name}</p>
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Customer Email:</strong> <a href="mailto:${data.email}" style="color: #0052CC;">${data.email}</a></p>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+          <p style="margin: 0 0 6px; color: #1e293b; font-size: 14px;"><strong>Message:</strong></p>
+          <p style="margin: 0; color: #334155; font-size: 14px; white-space: pre-wrap;">${data.message}</p>
+        </div>
+      </div>
+    `;
+
+    await sendEmail({
+      to: adminEmail,
+      subject: `[${subjectLabel}] From ${data.name}`,
+      html: getEmailWrapper(title, bodyContent),
+    });
+  }
+
+  /**
+   * Notifies Super Admin's email when a new Shop Owner registers a shop
+   */
+  static async sendAdminNewShopNotification(data: {
+    shopName: string;
+    ownerName: string;
+    ownerEmail: string;
+    phone?: string;
+    category?: string;
+    city?: string;
+  }) {
+    const adminEmail = await EmailService.getAdminNotificationEmail();
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://ventor-shop-sooty.vercel.app';
+    const title = `New Shop Registration: ${data.shopName}`;
+
+    const bodyContent = `
+      <p style="color: #333333; font-size: 15px; line-height: 1.5;">A new Shop Owner has registered a partner store on <strong>VENTERPRISE</strong> and is awaiting your approval.</p>
+      <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 16px 0;">
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Shop Name:</strong> ${data.shopName}</p>
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Owner Name:</strong> ${data.ownerName}</p>
+        <p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Owner Email:</strong> <a href="mailto:${data.ownerEmail}" style="color: #0052CC;">${data.ownerEmail}</a></p>
+        ${data.phone ? `<p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Phone:</strong> ${data.phone}</p>` : ''}
+        ${data.category ? `<p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>Category:</strong> ${data.category}</p>` : ''}
+        ${data.city ? `<p style="margin: 6px 0; color: #1e293b; font-size: 14px;"><strong>City:</strong> ${data.city}</p>` : ''}
+      </div>
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="${appUrl}/admin/shops" style="background-color: #021838; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block;">Review & Approve Shop</a>
+      </div>
+    `;
+
+    await sendEmail({
+      to: adminEmail,
+      subject: `[New Shop Registered] ${data.shopName} - Pending Approval`,
+      html: getEmailWrapper(title, bodyContent),
+    });
+  }
 }

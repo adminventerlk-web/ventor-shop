@@ -376,6 +376,19 @@ export async function POST(request: Request) {
       } catch (mailErr) {
         console.warn('Failed to send vendor registration pending email:', mailErr);
       }
+
+      try {
+        await EmailService.sendAdminNewShopNotification({
+          shopName,
+          ownerName: `${userFirstName} ${userLastName}`.trim(),
+          ownerEmail: normalizedEmail,
+          phone: requestedShopPhone?.trim() || phone?.trim() || '',
+          category: requestedShopCategory?.trim() || 'General Store',
+          city: requestedShopCity?.trim() || 'Colombo',
+        });
+      } catch (adminMailErr) {
+        console.warn('Failed to send admin new shop registration notification:', adminMailErr);
+      }
     }
 
     const jwtSecretValue = process.env.JWT_SECRET || 'ventershop_development_secret_key_change_me_in_production';

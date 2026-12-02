@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n/LanguageContext';
 import BrandLogo from '@/components/common/BrandLogo';
+import InquiryModal, { openInquiryModal } from '@/components/common/InquiryModal';
 import { Mail, Phone, MapPin, Send, ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
@@ -114,9 +115,27 @@ export default function Footer() {
             <ul className="space-y-2 lg:space-y-1.5 text-xs text-blue-100 font-semibold">
               {quickLinks.map((item, idx) => (
                 <li key={idx}>
-                  <Link href={item.href} className="hover:text-[#FFB800] transition-colors">
-                    {item.label}
-                  </Link>
+                  {item.href === '/export' ? (
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal('EXPORT')}
+                      className="hover:text-[#FFB800] transition-colors text-left cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  ) : item.href === '/advertise-with-us' ? (
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal('ADVERTISE')}
+                      className="hover:text-[#FFB800] transition-colors text-left cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  ) : (
+                    <Link href={item.href} className="hover:text-[#FFB800] transition-colors">
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -178,6 +197,9 @@ export default function Footer() {
           </div>
         </div>
       </div>
+
+      {/* Shared Export & Advertise Inquiry Modal */}
+      <InquiryModal />
     </footer>
   );
 }
