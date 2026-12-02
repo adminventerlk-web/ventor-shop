@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Send, Globe, Megaphone, CheckCircle2, AlertCircle } from 'lucide-react';
-import { useAuth } from '@/lib/auth/AuthContext';
 
 export type InquiryType = 'EXPORT' | 'ADVERTISE';
 
@@ -13,7 +12,6 @@ export function openInquiryModal(type: InquiryType) {
 }
 
 export default function InquiryModal() {
-  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [type, setType] = useState<InquiryType>('EXPORT');
   const [name, setName] = useState('');
@@ -27,17 +25,15 @@ export default function InquiryModal() {
       const customEvent = e as CustomEvent<{ type?: InquiryType }>;
       setType(customEvent.detail?.type === 'ADVERTISE' ? 'ADVERTISE' : 'EXPORT');
       setFeedback(null);
+      setName('');
+      setEmail('');
       setMessage('');
-      if (user) {
-        setName(`${user.firstName || ''} ${user.lastName || ''}`.trim());
-        setEmail(user.email || '');
-      }
       setIsOpen(true);
     };
 
     window.addEventListener('open-inquiry-modal', handler);
     return () => window.removeEventListener('open-inquiry-modal', handler);
-  }, [user]);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
