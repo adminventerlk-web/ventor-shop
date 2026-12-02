@@ -243,7 +243,9 @@ export default function Header() {
             </button>
             <nav aria-label="Main navigation" className={styles.desktopNav}>
               {navLinks.slice(0, 4).map((item) => {
-                const isActive = item.isHome ? pathname === '/' : !item.isExportInquiry && pathname.startsWith(item.href);
+                const isActive = item.isHome
+                  ? pathname === '/'
+                  : !item.isExportInquiry && (pathname === item.href || pathname.startsWith(`${item.href}/`));
                 if (item.isExportInquiry) {
                   return (
                     <button
@@ -442,7 +444,9 @@ export default function Header() {
             {/* Navigation Links */}
             <div className="flex flex-col gap-2 mt-5 text-xs font-bold">
               {navLinks.map((item, idx) => {
-                const isActive = item.isHome ? pathname === '/' : !item.isExportInquiry && pathname.startsWith(item.href);
+                const isActive = item.isHome
+                  ? pathname === '/'
+                  : !item.isExportInquiry && (pathname === item.href || pathname.startsWith(`${item.href}/`));
                 if (item.isExportInquiry) {
                   return (
                     <button
