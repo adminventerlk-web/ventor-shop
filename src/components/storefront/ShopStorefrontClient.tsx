@@ -199,7 +199,7 @@ export default function ShopStorefrontClient({ shop, initialProducts }: IShopCli
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {filteredProducts.map((product) => {
               const displayImg =
                 product.images?.[0] ||
@@ -213,34 +213,34 @@ export default function ShopStorefrontClient({ shop, initialProducts }: IShopCli
                   className="bg-white rounded-2xl border border-gray-200 hover:border-[#0052CC]/50 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group"
                 >
                   <Link href={`/product/${product.slug}`} prefetch={true} className="block">
-                    <div className="relative h-48 w-full bg-gray-100 overflow-hidden">
+                    <div className="relative h-32 sm:h-48 w-full bg-gray-100 overflow-hidden">
                       <div
                         className="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                         style={{ backgroundImage: `url('${displayImg}')` }}
                       />
                       {variants.length > 1 && (
                         <div className="absolute bottom-2 left-2">
-                          <span className="bg-[#021838]/90 backdrop-blur-xs text-[#FFB800] text-[10px] font-black uppercase px-2 py-0.5 rounded-md border border-[#FFB800]/30 shadow-xs">
+                          <span className="bg-[#021838]/90 backdrop-blur-xs text-[#FFB800] text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-md border border-[#FFB800]/30 shadow-xs">
                             {variants.length} Options
                           </span>
                         </div>
                       )}
                     </div>
 
-                    <div className="p-4 space-y-1.5">
-                      <h3 className="font-bold text-sm text-[#021838] group-hover:text-[#0052CC] transition-colors line-clamp-2 leading-snug">
+                    <div className="p-2.5 sm:p-4 space-y-1">
+                      <h3 className="font-bold text-xs sm:text-sm text-[#021838] group-hover:text-[#0052CC] transition-colors line-clamp-2 leading-snug">
                         {product.name}
                       </h3>
-                      <p className="text-xs text-gray-500 line-clamp-2">
+                      <p className="text-[10px] sm:text-xs text-gray-500 line-clamp-2">
                         {product.shortDescription || product.description}
                       </p>
 
-                      <div className="pt-2 flex items-baseline gap-1.5">
-                        <span className="text-base font-black text-[#021838]">
+                      <div className="pt-1 sm:pt-2 flex flex-wrap items-baseline gap-1 sm:gap-1.5">
+                        <span className="text-sm sm:text-base font-black text-[#021838]">
                           {formatCurrency(product.retailPrice)}
                         </span>
                         {variants.length > 1 && (
-                          <span className="text-[10px] text-gray-400 font-semibold">
+                          <span className="text-[9px] sm:text-[10px] text-gray-400 font-semibold">
                             (from {formatCurrency(Math.min(...variants.map((v: any) => v.price)))})
                           </span>
                         )}
@@ -248,20 +248,20 @@ export default function ShopStorefrontClient({ shop, initialProducts }: IShopCli
                     </div>
                   </Link>
 
-                  <div className="p-4 pt-0">
+                  <div className="p-2.5 sm:p-4 pt-0">
                     {variants.length > 1 ? (
                       <Link
                         href={`/product/${product.slug}`}
                         prefetch={true}
-                        className="w-full py-2 bg-[#F4F7FC] hover:bg-[#0052CC] hover:text-white text-[#0052CC] border border-[#0052CC]/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                        className="w-full py-1.5 sm:py-2 bg-[#F4F7FC] hover:bg-[#0052CC] hover:text-white text-[#0052CC] border border-[#0052CC]/40 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1"
                       >
                         <span>{isTa ? 'பொருளை பார்க்க' : 'View Details'}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </Link>
                     ) : (
                       <button
                         onClick={() => handleQuickAdd(product)}
-                        className={`w-full py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`w-full py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer ${
                           isAdded
                             ? 'bg-emerald-600 text-white'
                             : 'bg-[#0052CC] hover:bg-[#003893] text-white shadow-xs'
@@ -269,12 +269,12 @@ export default function ShopStorefrontClient({ shop, initialProducts }: IShopCli
                       >
                         {isAdded ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Added to Cart!</span>
+                            <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                            <span>Added!</span>
                           </>
                         ) : (
                           <>
-                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                             <span>Add to Cart</span>
                           </>
                         )}
